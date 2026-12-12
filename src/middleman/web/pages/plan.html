@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shipmas · Plan the week together</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/">Shipmas</a>
+    <nav><a href="/">iMessage</a><a href="/luxor">Script checks</a><a class="on" href="/plan">Weekly plan</a></nav>
+  </header>
+  <span class="badge">Shelled AI Power-Up · local reference prototype</span>
+  <h1 style="font-size:40px">Plan the week together</h1>
+  <p class="lede">You, a teammate and the autopilot fill the same week. Pick an idea for each slot, then confirm once.
+    If someone takes one of your slots first, nothing is half-saved and nothing you picked is lost: you get the
+    nearest free slot as a one-tap fix.</p>
+  <p><span class="badge sim">Sample data · teammates are simulated</span></p>
+
+  <section class="card">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="flex:0 0 auto">Week of Dec 14</h2>
+      <div class="row" style="flex:0 0 auto">
+        <button class="btn blue" id="confirm" style="flex:0 0 auto">Confirm my picks</button>
+        <button class="btn ghost" id="teammate" style="flex:0 0 auto">Simulate: teammate takes one of my slots</button>
+        <button class="btn ghost" id="reset" style="flex:0 0 auto">Reset demo</button>
+      </div>
+    </div>
+    <div class="slots" id="slots" style="margin-top:16px"></div>
+    <div id="message" style="margin-top:16px"></div>
+  </section>
+  <section class="card">
+    <h3>What happened</h3>
+    <ol class="small" id="log"></ol>
+  </section>
+  <footer>Prototype for Shelled AI: in Shipmas the slots are the autopilot's planned posts. Simulated results only.</footer>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const boardId = localStorage.getItem("mm-plan-board") || ("b" + (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, "") : Date.now()));
+localStorage.setItem("mm-plan-board", boardId);
+let board = null, conflicts = {}, suggestions = {};
+let draft = JSON.parse(localStorage.getItem("mm-plan-draft") || "{}");
+const saveDraft = () => localStorage.setItem("mm-plan-draft", JSON.stringify(draft));
+const ideaTitle = id => (board.ideas.find(i => i.id === id) || {}).title || id;
+const slotLabel = id => { const s = board.slots.find(x => x.id === id); return s ? `${s.day} ${s.time}` : id; };
+function log(text) { const li = document.createElement("li"); li.textContent = text; $("log").prepend(li); }
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+async function api(path, body) {
+  const r = await fetch(`/api/plan/${boardId}${path}`, body === undefined ? {} :
+    {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  return [r.status, await r.json()];
+}
+function render() {
+  const box = $("slots"); box.innerHTML = "";
+  const usedByOthers = new Set(board.slots.filter(s => s.taken_by && !draft[s.id]).map(s => s.idea_id));
+  for (const s of board.slots) {
+    const mine = s.taken_by === "you", other = s.taken_by && !mine;
+    const card = el("div", "slot" + (other ? " taken" : "") + (mine ? " mine" : "") + (conflicts[s.id] ? " conflict" : ""));
+    card.appendChild(el("div", "when", `${s.day} ${s.time}`));
+    card.appendChild(el("div", "kind", s.kind));
+    if (mine) {
+      card.appendChild(el("div", "", ideaTitle(s.idea_id)));
+      card.appendChild(el("div", "who", "Confirmed by you"));
+    } else if (other && !draft[s.id]) {
+      card.appendChild(el("div", "", ideaTitle(s.idea_id)));
+      card.appendChild(el("div", "who", "Taken by " + s.taken_by));
+    } else {
+      const sel = el("select");
+      sel.appendChild(new Option("Pick an idea…", ""));
+      for (const i of board.ideas) {
+        const taken = usedByOthers.has(i.id) || Object.entries(draft).some(([sid, iid]) => iid === i.id && sid !== s.id);
+        const o = new Option(i.title, i.id); o.disabled = taken && draft[s.id] !== i.id; sel.appendChild(o);
+      }
+      sel.value = draft[s.id] || "";
+      sel.onchange = () => { if (sel.value) draft[s.id] = sel.value; else delete draft[s.id]; delete conflicts[s.id]; saveDraft(); render(); };
+      card.appendChild(sel);
+      if (conflicts[s.id]) {
+        card.appendChild(el("div", "who", conflicts[s.id].reason === "slot taken"
+          ? `Taken by ${conflicts[s.id].taken_by} before you confirmed. Your pick is kept.`
+          : `This idea is ${conflicts[s.id].reason.replace("idea ", "")}. Pick another one.`));
+        const to = suggestions[s.id];
+        if (to) {
+          const b = el("button", "btn blue", `Move to ${slotLabel(to)}`); b.style.marginTop = "8px"; b.style.padding = "8px 14px";
+          b.onclick = () => { draft[to] = draft[s.id]; delete draft[s.id]; delete conflicts[s.id]; saveDraft(); log(`Moved "${ideaTitle(draft[to])}" to ${slotLabel(to)}.`); render(); };
+          card.appendChild(b);
+        } else card.appendChild(el("div", "who", "No free slot of this kind left: pick another slot."));
+      } else if (draft[s.id]) card.appendChild(el("div", "who", "Draft (not confirmed yet)"));
+    }
+    box.appendChild(card);
+  }
+}
+function message(text, kind) { $("message").innerHTML = ""; if (text) $("message").appendChild(el("p", "callout " + (kind || ""), text)); }
+async function load() { const [, j] = await api(""); board = j;
+  for (const sid of Object.keys(draft)) { const s = board.slots.find(x => x.id === sid); if (!s || s.taken_by === "you") delete draft[sid]; }
+  saveDraft(); render(); }
+$("confirm").onclick = async () => {
+  const picks = {...draft};
+  if (!Object.keys(picks).length) { message("Pick an idea for at least one slot first.", "bad"); return; }
+  const [status, j] = await api("/confirm", {picks});
+  board = j.board;
+  if (status === 200) {
+    draft = {}; conflicts = {}; suggestions = {}; saveDraft();
+    message(`Confirmed ${Object.keys(j.confirmed).length} slot(s). The plan is saved.`, "ok");
+    log(`Confirmed: ${Object.entries(j.confirmed).map(([s, i]) => `${slotLabel(s)} → ${ideaTitle(i)}`).join("; ")}.`);
+  } else if (status === 409) {
+    conflicts = Object.fromEntries(j.conflicts.map(c => [c.slot, c])); suggestions = j.suggestions;
+    message(`${j.conflicts.length} of your picks clashed: someone changed the plan before you confirmed. Nothing was saved and your picks are kept. Fix the red slots and confirm again.`, "bad");
+    log(`Confirm refused: ${j.conflicts.map(c => `${c.label} taken by ${c.taken_by}`).join("; ")}. Draft kept.`);
+  } else { message(j.error || "Couldn't confirm.", "bad"); log("Confirm refused: " + (j.error || status)); }
+  render();
+};
+$("teammate").onclick = async () => {
+  const target = Object.keys(draft)[0] || (board.slots.find(s => !s.taken_by) || {}).id;
+  if (!target) { message("Every slot is taken.", "bad"); return; }
+  const [, j] = await api("/simulate-take", {slot: target, avoid: Object.values(draft)}); board = j;
+  log(`SIMULATED: Aida (teammate) took ${slotLabel(target)}${draft[target] ? " — one of your draft slots" : ""}.`);
+  render();
+};
+$("reset").onclick = async () => { const [, j] = await api("/reset", {}); board = j; draft = {}; conflicts = {}; suggestions = {}; saveDraft(); message(""); $("log").innerHTML = ""; log("Demo reset to the sample week."); render(); };
+load();
+</script>
+</body>
+</html>

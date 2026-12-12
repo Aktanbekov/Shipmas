@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+data/
+!data/.gitkeep
+*.egg-info/
+.DS_Store
+
+# private notes (Merry Shipmas / Shelled feedback) and local tool config
+private/
+.claude/launch.json
+.claude/worktrees/

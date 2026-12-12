@@ -1,0 +1,260 @@
+# Pipeline settings. Values marked (runtime) can also be changed from Telegram /settings;
+# those overrides are stored in the database and win over this file.
+
+imessage:
+  # The iMessage assistant: a light model chats and picks actions; scripts are still written by llm.model (Sonnet).
+  agent: true                    # false = the free fixed-phrase idea list only (no Claude)
+  chat_model: claude-haiku-5-5
+  chat_effort: low
+  history_messages: 16           # recent texts remembered per chat
+  history_hours: 48              # older texts are forgotten (and deleted)
+  # what each person who isn't the owner (LINQ_OWNER_HANDLES) may spend, in total: the setup (~$0.20) plus one
+  # 12-second AI video (~$1.20; clips are $0.07 a second)
+  guest_allowance_usd: 2.0
+  guest_daily_cap_usd: 10.0      # what all guests together may spend per day (UTC)
+  confirm_above_usd: 0.2         # paid steps above this are quoted first and need a yes in a later text
+  max_video_mb: 95               # Linq takes up to 100 MB; bigger videos are re-encoded smaller first
+  # "Cooking" notes while people wait (0 = off): a reply slower than this gets "🍳 Cooking…" first
+  cooking_after_s: 4
+  # a long job (a video) texts "Still cooking: <step>" after this, then after twice as long each time (3, 9, 21 min)
+  cooking_every_s: 180
+  # The line's contact card (the name and photo people see; the photo is web/pages/contact-card.jpg).
+  # `middleman contact-card` sets it on Linq; after a reply it is sent into the chat, at most once a day.
+  contact_card_name: Shipmas
+  contact_card_image_url: https://shipmas-imessage.fly.dev/contact-card.jpg
+  share_contact_card: true
+  video_seconds: 12              # every iMessage video is about this long (3-4 short scenes)
+  # Guided first run: their business -> 3 sample pictures -> they pick one -> their first video. Shipmas picks the
+  # voice, the idea (from a top video in their niche, searched while they choose) and the script by itself.
+  setup_looks: [ugc, pixel, cartoon3d]   # the 3 sample pictures a new user picks from (generation.styles keys)
+  niche_queries: 4               # TikTok hashtags read for "what's working in your niche"
+  niche_results_per_query: 6     # top videos per hashtag
+  niche_show: 3                  # top videos texted when someone asks what's working in their niche
+
+llm:
+  model: claude-sonnet-5-5   # playbooks + scripts. claude-opus-5-5 is stronger ($4 / $20 per MTok)
+  # Labels each analyzed competitor video (~$0.014 each). claude-haiku-5-5 is ~20x cheaper, but in a blind test on
+  # 12 competitor reels (judged by Opus, 2026-12-03) it got the hook type wrong on 4 and invented CTAs/open loops
+  # on 3 - the labels the top-vs-typical statistics count. Sonnet won 11 of 12, 1 tie.
+  vision_model: claude-sonnet-5-5
+  effort_vision: low        # per-video frame labeling (many calls, simple task)
+  effort_analysis: high     # playbook synthesis
+  effort_script: high       # script writing
+  # Prices ($ per million tokens) for claude-haiku/sonnet/opus-5-5 are built in; these two are for other models.
+  price_input_per_mtok: 2.0
+  price_output_per_mtok: 10.0
+
+ingest:
+  # A scan only reads post stats (views, likes, comments, shares, date), about $0.003 per post. Videos are
+  # downloaded and analyzed only for the few posts picked from the ranking (see analysis below).
+  posts_per_account: 100       # first scan of a competitor
+  refresh_posts: 30            # later scans: new posts + fresh numbers for recent ones
+  rescrape_after_hours: 20     # a scan younger than this is reused for free (a daily run still rescans)
+  full_rescan_days: 30         # no scan for this long: read posts_per_account again
+  comments_per_video: 20
+  comments_top_n: 5            # per competitor, paid comment scraping only for the best N picks (TikTok)
+  instagram_paid_comments: false   # Instagram listings already include comments; true = buy them when missing
+  download_via_apify: true     # TikTok: fetch stored video files through Apify, for picked videos only
+  instagram_shares: false      # Instagram share counts (needs a paid Apify plan)
+  tiktok_actor: clockworks/tiktok-scraper
+  tiktok_comments_actor: clockworks/tiktok-comments-scraper
+  instagram_actor: apify/instagram-reel-scraper
+  instagram_comments_actor: apify/instagram-comment-scraper
+  apify_usd_per_item_estimate: 0.003   # estimates + budget check; the cost log records what Apify charged
+  max_charge_usd_per_run: 5.0
+
+scoring:
+  # Every post is compared with its own account at the time it went up.
+  min_age_days: 3              # younger posts are still collecting views (they count as viral once they beat the threshold)
+  outlier_threshold: 3.0       # (runtime) viral = views >= this x the account's usual views at the time
+  normal_low: 0.5
+  normal_high: 1.5
+  min_posts_for_baseline: 8
+  baseline_window: 20          # usual views = median of the 20 posts published closest in time
+  resonant_lift: 1.8           # hidden gem = shares/saves/comments >= this x usual for that many views...
+  resonant_min_reach: 0.7      # ...with at least this x usual views
+  engagement_weight: 0.5       # ranking = log(views vs usual) + 0.5 x log(engagement vs usual)
+
+analysis:
+  # Per competitor, only these videos are downloaded, transcribed and labeled:
+  max_outliers_per_account: 6  # viral, best first
+  max_resonant_per_account: 3  # hidden gems
+  min_winners_per_account: 3   # if fewer viral + gems, add the best above-average videos
+  max_normals_per_account: 5   # typical videos, to compare the winners with
+  vision_frames: 8
+  transcribe: true
+  stt_usd_per_hour: 0.40
+  keep_media: false            # delete downloaded competitor videos once analyzed
+
+generation:
+  videos_per_run: 1            # (runtime)
+  video_provider: higgsfield   # (runtime) higgsfield | fal | stub
+  daily_budget_usd: 15.0       # (runtime) hard cap across all paid services
+  min_scenes: 4
+  max_scenes: 7
+  target_duration_s: 30
+  # Scripts are written to a word budget: seconds x the voice's pace. The pace is measured from voiced videos
+  # (same voice, else same language) once there are 3; until then these starting values are used.
+  speaking_wpm: {en: 160}
+  speaking_wpm_default: 140    # other languages (Russian, Kyrgyz: longer words, fewer per minute)
+  pause_s: 0.25                # each written pause "..." adds this
+  # (runtime) ai = the provider makes the pictures; chatgpt = the bot sends you a ChatGPT prompt per scene, you send
+  # the pictures back in Telegram, and Higgsfield/fal only animate them (no picture cost, your time instead).
+  picture_source: chatgpt
+  min_clip_s: 3
+  max_clip_s: 10
+  parallel_scenes: 3
+  default_style: realistic     # new scripts start with the project's last-used style, else this one
+  # Looks offered on every script (🎨 button). Picture prompts start with `prompt`; realistic uses the brand's
+  # visual style and Soul v2. Z-Image Turbo won a test on 2026-12-03 (~$0.015 per picture).
+  styles:
+    - {key: realistic, label: "📷 Realistic"}
+    - key: ugc
+      label: "🤳 UGC"
+      prompt: "authentic UGC smartphone photo, vertical selfie-style framing, natural window light, casual real-life setting, candid and slightly imperfect handheld look, no studio lighting"
+      motion_hint: "Handheld smartphone UGC feel: natural, casual movement, like a creator filming themselves."
+      # The same two creators in every UGC video: their sheets go to the model as reference pictures. Qwen Image 3
+      # Edit won a test on 2026-12-12 ($0.04 a picture; Grok Image 2.0 looked as close at $0.08; Soul v2 takes no
+      # reference pictures). Scripts name who is in each scene; the names never reach the voiceover.
+      image_endpoint: alibaba/qwen-image-3/edit
+      image_args: {aspect_ratio: "9:16", resolution: "1k"}
+      cast:
+        - key: arman
+          name: Arman
+          look: "young East Asian man, short black hair with a soft side part, small mole on his left cheek, black short-sleeve henley t-shirt with a clip-on mic, black backpack, black jeans, black sneakers"
+          sheet: config/characters/arman.png
+        - key: aliya
+          name: Aliya
+          look: "young East Asian woman, very long dark brown hair with soft highlights, winged eyeliner, small gold stud earrings, black strapless top with small black beaded flowers, black straight trousers, black flats, thin gold bracelet"
+          sheet: config/characters/aliya.png
+    - key: cartoon3d
+      label: "🧸 3D cartoon"
+      prompt: "3D animated movie still, Pixar-like stylized characters with big expressive eyes, soft global illumination, vibrant saturated colors, cute rounded proportions"
+      image_endpoint: z-image/turbo
+      image_args: {aspect_ratio: "9:16", resolution: "1k"}
+      max_prompt_chars: 800        # Z-Image rejects longer prompts
+      motion_hint: "Smooth 3D animated-film motion; keep the stylized 3D cartoon look."
+    - key: lowpoly
+      label: "🟩 Low-poly 3D"
+      prompt: "low-poly 3D render, simple geometric faceted shapes, flat shading, toy-like miniature diorama world, soft pastel daylight, clean game art look"
+      image_endpoint: z-image/turbo
+      image_args: {aspect_ratio: "9:16", resolution: "1k"}
+      max_prompt_chars: 800        # Z-Image rejects longer prompts
+      motion_hint: "Simple game-like low-poly animation; keep the faceted low-poly look."
+    - key: pixel
+      label: "👾 Pixel art"
+      prompt: "16-bit pixel art, retro video game scene, crisp visible pixels, limited bright palette"
+      image_endpoint: z-image/turbo
+      image_args: {aspect_ratio: "9:16", resolution: "1k"}
+      max_prompt_chars: 800        # Z-Image rejects longer prompts
+      motion_hint: "Retro video game animation; keep crisp pixel art, no realistic detail."
+
+voice:
+  # Voices offered for every video (you pick one per video; the script is written in its language).
+  voices:
+    - {key: ru_m, label: "🇷🇺 Russian · male", voice_id: 3EuKHIEZbSzrHGNmdYsx, language: ru}
+    - {key: ru_f, label: "🇷🇺 Russian · female", voice_id: gelrownZgbRhxH6LI78J, language: ru}
+    - {key: ky, label: "🇰🇬 Kyrgyz", voice_id: Bh9UAT9q8DXHyT4conoC, language: ky, model_id: eleven_v3}
+  model_id: eleven_multilingual_v2   # default ElevenLabs model (eleven_v3 for Kyrgyz, set above)
+  stt_model_id: scribe_v2
+  usd_per_1k_chars: 0.20
+  tail_s: 0.6
+
+providers:
+  higgsfield:
+    base_url: https://api.higgsfield.ai
+    image_endpoint: higgsfield-ai/soul/v2/standard
+    image_args: {aspect_ratio: "9:16", resolution: "1080p"}
+    video_endpoint: kling-video/v3.0/std/image-to-video
+    video_args: {sound: "off"}
+    # Fallback prices when /estimate gives no number. Kling 3.0 std: $0.0714/s at 720p with sound off
+    # (from Higgsfield's /estimate description, 2026-12-02). Soul v2 estimates exactly (~$0.006/image).
+    image_usd: 0.01
+    video_usd_per_second: 0.0714
+    poll_interval_s: 4
+    timeout_s: 900
+  fal:
+    image_endpoint: fal-ai/flux/dev
+    image_args: {image_size: portrait_16_9, num_images: 1}
+    video_endpoint: fal-ai/kling-video/v3/standard/image-to-video
+    video_image_field: start_image_url
+    video_duration_as_string: true
+    video_args: {generate_audio: false}
+    image_usd: 0.025               # fal has no estimate endpoint; keep these in sync with fal pricing
+    video_usd_per_second: 0.084
+    timeout_s: 900
+
+render:
+  width: 1080
+  height: 1920
+  fps: 30
+  max_mb: 48                   # Telegram Bot API upload limit is 50 MB
+  music_dir: data/music        # optional royalty-free tracks (*.mp3); one is picked at random
+  music_volume: 0.12
+  font_path: null              # null = auto-detect a bold system font
+  caption_highlight_color: "#FFE600"
+
+schedule:
+  enabled: false               # daily automatic run from the Telegram bot
+  time: "09:00"
+  timezone: "UTC"
+
+autopilot:
+  # The weekly content plan. Once a week it refreshes competitors, turns their new hits (and the student questions
+  # you forward, and your series) into ranked ideas, plans the week's Reels with posting times, makes them, and
+  # sends them to Telegram for one approval. At each posting time the bot sends the video and caption to post.
+  enabled: false               # (runtime) turn on in Telegram: 🤖 Autopilot
+  project_id: null             # (runtime) the project it plans for; null = the active project
+  day: sun                     # when the week's videos are made
+  time: "18:00"
+  timezone: Asia/Bishkek
+  reels_per_week: 4            # (runtime)
+  voices: [ky, ru_m]           # the languages to post in (keys of voice.voices)
+  pair_languages: true         # each idea is made in every voice and posted a few days apart; the first language alternates
+  post_days: [mon, tue, thu, sat]
+  post_time: "19:00"
+  # (runtime) chatgpt = scripts and voices are made, then the bot sends you the ChatGPT prompts and waits for your
+  # pictures (carousels: whole slides); ai = the image model makes them, no waiting
+  picture_source: chatgpt
+  refresh_competitors: true    # a refresh scan (newest 30 posts) before planning, ~$0.1-0.3 per competitor
+  max_series_per_week: 1
+  min_score: 0.35              # ideas scoring below this are not planned
+  replace_rejected: true       # a rejected video is remade from the next idea (one more video's cost)
+  max_attempts: 2
+  carousels_per_week: 2        # (runtime) carousel posts of the week's ideas, alternating languages
+  carousel_days: [wed, sun]
+  carousel_time: "13:00"
+
+discovery:
+  # Finding competitors on Instagram (account search + Claude judging + a quick activity check), ~$0.3-0.5 a search.
+  # Runs inside the weekly autopilot every `every_days` while the project has fewer than max_competitors; also from
+  # 👥 Competitors → 🔎 Find competitors.
+  enabled: true
+  every_days: 30
+  max_competitors: 10
+  max_new_per_run: 3           # clear competitors are added automatically; the rest are suggestions with ➕ buttons
+  auto_add_score: 8            # 0-10: same service, same audience, same region
+  min_score: 6
+  search_terms: 6
+  results_per_term: 10
+  max_judged: 40
+  max_probed: 6                # activity checks (newest 12 reels, ~$0.03 each)
+  probe_posts: 12
+  min_followers: 300
+  active_within_days: 45
+
+carousel:
+  # Carousel posts: a cover, 5-8 content slides, a call-to-action slide, drawn at 1080x1350 (Instagram 4:5).
+  min_slides: 5
+  max_slides: 8
+  design: chatgpt              # chatgpt = you make each whole slide in ChatGPT from the bot's prompts | drawn = AI picture + text drawn here
+  pictures: all                # drawn design: AI pictures on every slide | cover | none (text-only slides); real photos still used
+  picture_share: 0.5           # picture height on content slides
+  width: 1080
+  height: 1350
+  background: "#0E1A2B"
+  text_color: "#FFFFFF"
+  accent: "#FFD23F"
+  muted: "#8A97AB"
+  picture_usd: 0.015
+  text_usd: 0.06

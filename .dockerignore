@@ -1,0 +1,17 @@
+# Never ship secrets, data or private notes in the image
+.env
+.env.*
+!.env.example
+data/
+private/
+shorts/
+.venv/
+.git/
+.claude/
+.pytest_cache/
+.ruff_cache/
+**/__pycache__/
+*.pyc
+tests/
+docs/
+.DS_Store

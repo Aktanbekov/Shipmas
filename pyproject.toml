@@ -1,0 +1,55 @@
+[project]
+name = "middleman"
+version = "0.1.0"
+description = "Competitor video analysis to AI reels pipeline, delivered via Telegram"
+authors = [
+    { name = "Aktanbekov" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=2.16.0",
+    "apify-client>=3.5.1",
+    "elevenlabs>=2.81.0",
+    "fal-client>=1.0.3",
+    "fastapi>=0.168.0",
+    "fonttools>=4.69.1",
+    "httpx>=0.28.1",
+    "numpy>=2.5.5",
+    "opencv-python-headless>=5.1.0.95",
+    "pillow>=13.0.0",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.3",
+    "python-telegram-bot[job-queue]>=22.8",
+    "pyyaml>=6.0.4",
+    "rich>=15.0.0",
+    "sqlmodel>=0.0.50",
+    "tenacity>=9.2.1",
+    "typer>=0.29.3",
+    "uvicorn>=0.56.0",
+    "yt-dlp>=2026.11.23",
+]
+
+[build-system]
+requires = ["uv_build>=0.12.5,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "respx>=0.23.1",
+]
+
+[project.scripts]
+middleman = "middleman.cli:app"
+
+[project.optional-dependencies]
+luxor = [
+    "luxor-ai>=1.12.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = ["ffmpeg: needs the ffmpeg binary"]

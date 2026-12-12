@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shipmas</title>
+<meta name="claude:search" content="Landing page for Shipmas, an assistant founders text in iMessage that studies the short videos taking off in their niche and writes and makes their next ones. One big Text START button opens a message to it. Snowy Christmas night with a decorated tree behind an iPhone-style chat, a pine forest, falling snow and string lights.">
+<meta name="description" content="You shipped. Nobody noticed. Shipmas studies the videos blowing up in your niche, writes your next ones and texts you the finished video. All in iMessage.">
+<meta property="og:title" content="Shipmas: you shipped, nobody noticed">
+<meta property="og:description" content="Your product isn't the problem. Nobody seeing it is. Text START and Shipmas makes your content from what's already working in your niche.">
+<meta property="og:image" content="shipmas.jpg">
+<meta name="theme-color" content="#06200f">
+<link rel="icon" href="shipmas.jpg">
+<link rel="apple-touch-icon" href="shipmas.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--night:#06200f;--pine:#0b3326;--ink:#f6f3ea;--muted:#bccbc2;--line:#1d4a3a;--snow:#eef5f0;--dark:#0b2a20;--blue:#0a84ff;--red:#e8352a;--gold:#ffd23f;--gray:#e9e9eb}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--night);color:var(--ink);font:17px/1.55 Inter,ui-sans-serif,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+a{color:inherit}
+img{max-width:100%}
+.band{position:relative;padding-block:clamp(28px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{position:relative;z-index:3;max-width:1180px;margin:0 auto}
+h1,h2{font-family:Sora,sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(44px,5.8vw,80px);margin-bottom:22px}
+h2{font-size:clamp(30px,4vw,50px)}
+
+/* night sky + snow */
+.sky{background:linear-gradient(180deg,#041509 0%,#06200f 45%,#0b3326 100%);overflow:hidden}
+.snow{position:absolute;inset:0;pointer-events:none;z-index:2}
+.snow i{position:absolute;top:-10px;width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:.85;animation:fall var(--d) linear infinite;animation-delay:var(--dl)}
+@keyframes fall{to{transform:translate(var(--x),var(--h))}}
+@keyframes tw{50%{opacity:.25}}
+.tw{animation:tw 2.2s ease-in-out infinite}
+
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:18px}
+.brand{display:flex;align-items:center;gap:10px;font:800 22px Sora,sans-serif;text-decoration:none}
+.brand img{width:38px;height:38px;border-radius:50%;border:2px solid var(--gold)}
+header a.small{font-weight:600;font-size:15px;text-decoration:none;border:1px solid #2f5c4a;padding:10px 16px;border-radius:999px;background:rgba(6,32,15,.6)}
+header a.small:hover{border-color:var(--muted)}
+
+.hero{display:grid;gap:clamp(40px,5vw,64px);align-items:center;padding:8px 0 clamp(120px,14vw,170px)}
+@media(min-width:900px){.hero{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}}
+.kick{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:#ffd9d6;background:rgba(232,53,42,.16);border:1px solid rgba(232,53,42,.45);padding:7px 14px;border-radius:999px;margin-bottom:20px}
+.lede{font-size:clamp(18px,1.6vw,21px);color:var(--muted);max-width:31em;margin:0 0 30px}
+.lede b{color:var(--ink);font-weight:600}
+.cta{display:inline-flex;align-items:center;gap:12px;background:var(--blue);color:#fff;text-decoration:none;font:600 20px Inter,sans-serif;padding:18px 32px;border-radius:999px;box-shadow:0 10px 30px rgba(10,132,255,.4);transition:transform .15s}
+.cta:hover{transform:translateY(-2px)}
+.cta:focus-visible,button:focus-visible,header a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.cta svg{width:24px;height:24px}
+.under{font-size:15px;color:var(--muted);margin:16px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.under b{color:var(--ink);font-weight:600;white-space:nowrap}
+button.copy{font:600 14px Inter,sans-serif;color:var(--ink);background:rgba(6,32,15,.6);border:1px solid #2f5c4a;border-radius:999px;padding:8px 14px;min-height:36px;cursor:pointer}
+button.copy:hover{border-color:var(--muted)}
+.free{display:inline-block;margin-top:22px;font-size:15px;background:rgba(6,32,15,.7);border:1px solid #2f5c4a;padding:8px 14px;border-radius:999px}
+.free b{color:var(--gold)}
+
+/* tree stage + phone */
+.stage{position:relative;padding-top:clamp(80px,10vw,120px)}
+.tree{position:absolute;z-index:1;left:50%;top:0;width:min(620px,170%);transform:translateX(-50%)}
+@media(max-width:899px){.phone{width:min(84%,380px)}}
+@media(min-width:900px){.stage .phone{margin:0}.stage .note{text-align:left;padding-left:120px}.tree{left:auto;right:-30%;transform:none;width:min(620px,118%)}}
+.phone{position:relative;z-index:2;margin:0 auto;width:min(100%,380px);background:#000;border-radius:48px;padding:12px;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 2px #2c2c2e inset}
+.screen{background:#fff;color:#111;border-radius:38px;overflow:hidden;font:15px/1.35 -apple-system,"SF Pro Text",Inter,sans-serif}
+.top{display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 12px 12px;background:#f6f6f7;border-bottom:1px solid #e3e3e6}
+.top img{width:54px;height:54px;border-radius:50%}
+.top span{font-size:13px;color:#333}
+.chat{display:flex;flex-direction:column;gap:6px;padding:14px 12px 18px}
+.b{max-width:80%;padding:8px 13px;border-radius:19px;overflow-wrap:anywhere}
+.me{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:6px}
+.them{align-self:flex-start;background:var(--gray);color:#111;border-bottom-left-radius:6px}
+.script{background:#fff;border:1px solid #dcdce0;border-radius:16px;padding:10px 12px;align-self:flex-start;max-width:84%;font-size:14px}
+.script small{display:block;color:#6b6b70;font-size:13px;margin-bottom:3px}
+.vid{align-self:flex-start;width:62%;aspect-ratio:9/12;border-radius:18px;background:linear-gradient(160deg,#2b5876,#0e1f2c);position:relative;display:grid;place-items:center;color:#fff}
+.vid i{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center}
+.vid i::after{content:"";margin-left:5px;border-left:16px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent}
+.vid em{position:absolute;left:10px;bottom:9px;font-style:normal;font-size:13px;font-weight:600}
+.vid strong{position:absolute;top:12px;left:12px;right:12px;font-size:14px;line-height:1.2}
+.note{position:relative;z-index:2;text-align:center;font-size:13px;color:var(--muted);margin:14px 0 0}
+
+/* forest + snowy ground */
+.forest{position:absolute;left:0;right:0;bottom:-1px;height:190px;z-index:1;pointer-events:none}
+.forest svg{position:absolute;left:0;bottom:0;width:100%;display:block}
+
+/* pains, on snow */
+.pains{background:var(--snow);color:var(--dark)}
+.pains h2{margin-bottom:clamp(22px,3vw,36px)}
+.row{display:grid;gap:18px}
+@media(min-width:780px){.row{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pain{background:#fff;border:1px solid #d6e5db;border-radius:22px;padding:24px;font-size:19px;line-height:1.4;font-weight:500}
+.pain svg{display:block;width:34px;height:34px;margin-bottom:14px}
+.verdict{margin:clamp(24px,3vw,36px) 0 0;font:600 clamp(20px,2.2vw,26px)/1.3 Sora,sans-serif;max-width:30em}
+.verdict span{color:var(--red)}
+
+/* steps */
+.steps{background:var(--pine);padding-top:0}
+.lights{display:flex;overflow:hidden;height:52px;margin:0 calc(-1*max(5vw,16px));margin-bottom:clamp(20px,3vw,36px)}
+.lights span{flex:0 0 66px;position:relative;height:26px;border-bottom:2px solid #3d5c4e;border-radius:0 0 50% 50%}
+.lights span::after{content:"";position:absolute;left:50%;bottom:-17px;width:11px;height:16px;margin-left:-5.5px;border-radius:50% 50% 45% 45%;background:var(--c);box-shadow:0 0 14px 3px var(--c);animation:tw 2.4s ease-in-out infinite;animation-delay:var(--dl)}
+.steps h2{margin-bottom:clamp(24px,3vw,40px);max-width:15em}
+.step{background:var(--night);border:1px solid var(--line);border-radius:22px;padding:24px}
+.step .ic{width:44px;height:44px;border-radius:12px;background:var(--blue);display:grid;place-items:center;margin-bottom:16px}
+.step .ic svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.step h3{font:600 20px Sora,sans-serif;margin:0 0 8px}
+.step p{margin:0;color:var(--muted);font-size:16px}
+
+/* closing */
+.end{text-align:center;padding-bottom:clamp(170px,18vw,220px)}
+.end h2{margin:0 auto 14px;max-width:13em}
+.end p.sub{color:var(--muted);margin:0 auto 28px;max-width:30em;font-size:19px}
+.end .under{justify-content:center}
+footer{background:var(--snow);color:#3d5248;font-size:14px}
+footer .in{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cta{transition:none}.cta:hover{transform:none}.snow i,.tw,.lights span::after{animation:none}.snow i{top:var(--t)}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="far" width="240" height="190" patternUnits="userSpaceOnUse">
+      <g fill="#174d39">
+        <path d="M40 70 L62 112 H52 L74 148 H6 L28 112 H18Z"/>
+        <path d="M130 44 L158 98 H146 L174 150 H86 L114 98 H102Z"/>
+        <path d="M205 86 L222 120 H214 L232 152 H178 L196 120 H188Z"/>
+      </g>
+      <g fill="#dfeae4"><path d="M40 70 L47 84 Q40 80 33 84Z"/><path d="M130 44 L139 61 Q130 57 121 61Z"/><path d="M205 86 L210 96 Q205 93 200 96Z"/></g>
+    </pattern>
+    <pattern id="near" width="300" height="190" patternUnits="userSpaceOnUse">
+      <g fill="#04170d">
+        <path d="M60 30 L88 85 H74 L102 130 H84 L114 172 H6 L36 130 H18 L46 85 H32Z"/>
+        <path d="M190 64 L212 106 H202 L224 142 H210 L234 174 H146 L170 142 H156 L178 106 H168Z"/>
+        <path d="M268 90 L285 122 H277 L293 152 H281 L299 176 H237 L255 152 H243 L259 122 H251Z"/>
+      </g>
+      <g fill="#fff"><path d="M60 30 L71 52 Q60 46 49 52Z"/><path d="M190 64 L199 81 Q190 76 181 81Z"/><path d="M268 90 L274 102 Q268 99 262 102Z"/></g>
+    </pattern>
+  </defs>
+</svg>
+
+<div class="sky">
+<div class="band" style="padding-block:0">
+  <div class="snow" data-snow="60"></div>
+  <header class="in">
+    <a class="brand" href="#"><img src="shipmas.jpg" alt="">Shipmas</a>
+    <a class="small" href="sms:+19496597780?&amp;body=START">Text START</a>
+  </header>
+</div>
+
+<section class="band" style="padding-top:clamp(12px,3vw,40px);padding-bottom:0">
+  <div class="snow" data-snow="80"></div>
+  <div class="in hero">
+    <div>
+      <span class="kick">For founders who build, then post nothing</span>
+      <h1>You shipped. Nobody noticed.</h1>
+      <p class="lede">Your product isn't the problem. <b>Nobody seeing it is.</b> Shipmas finds the videos blowing up in your niche, writes yours from what's working, makes them and <b>texts them to you</b>. You keep building. It does the posting homework.</p>
+      <a class="cta" href="sms:+19496597780?&amp;body=START">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.8 2 11.5c0 2.6 1.4 4.9 3.6 6.5-.2 1.3-.8 2.6-1.8 3.5 2 0 3.8-.7 5.1-1.7 1 .3 2 .4 3.1.4 5.5 0 10-3.8 10-8.5S17.5 3 12 3z"/></svg>
+        Text START
+      </a>
+      <p class="under">or text START to <b>+1 (949) 659-7780</b> <button class="copy" type="button" data-copy>Copy number</button></p>
+      <span class="free">Free to start: <b>your first 3 scripts are on us.</b></span>
+    </div>
+
+    <div class="stage">
+      <svg class="tree" viewBox="0 0 400 540" aria-hidden="true">
+        <defs>
+          <path id="t4" d="M200 290 C170 365 100 425 22 475 Q200 508 378 475 C300 425 230 365 200 290Z"/>
+          <path id="t3" d="M200 200 C175 265 120 325 58 378 Q200 405 342 378 C280 325 225 265 200 200Z"/>
+          <path id="t2" d="M200 118 C180 172 140 222 92 268 Q200 290 308 268 C260 222 220 172 200 118Z"/>
+          <path id="t1" d="M200 52 C186 92 162 130 128 162 Q200 176 272 162 C238 130 214 92 200 52Z"/>
+          <radialGradient id="sg"><stop offset="0" stop-color="#ffd23f" stop-opacity=".55"/><stop offset="1" stop-color="#ffd23f" stop-opacity="0"/></radialGradient>
+          <clipPath id="rh"><rect x="200" width="200" height="540"/></clipPath>
+          <linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#23955f"/><stop offset="1" stop-color="#0f5a3b"/></linearGradient>
+        </defs>
+        <circle cx="200" cy="42" r="40" fill="url(#sg)"/>
+        <rect x="182" y="478" width="36" height="44" rx="4" fill="#5b3a22"/>
+        <g fill="url(#tg)"><use href="#t4"/><use href="#t3"/><use href="#t2"/><use href="#t1"/></g>
+        <g fill="#000" opacity=".22" clip-path="url(#rh)"><use href="#t4"/><use href="#t3"/><use href="#t2"/><use href="#t1"/></g>
+        <g fill="none" stroke="#f6cf57" stroke-width="3" stroke-linecap="round" opacity=".9" id="garland"></g>
+        <g id="orn"></g>
+        <polygon fill="#ffd23f" stroke="#fff3b0" stroke-width="1.5" points="200,16 206.5,33.1 224.7,34 210.5,45.4 215.3,63 200,53 184.7,63 189.5,45.4 175.3,34 193.5,33.1"/>
+      </svg>
+      <div class="phone" aria-label="Example conversation with Shipmas in iMessage">
+        <div class="screen">
+          <div class="top"><img src="shipmas.jpg" alt="Shipmas mascot"><span>Shipmas</span></div>
+          <div class="chat">
+            <div class="b me">START</div>
+            <div class="b them">Hey, I'm Shipmas! I turn what's going viral in your niche into videos for you. What are you building?</div>
+            <div class="b me">An app that turns lectures into notes</div>
+            <div class="b them">Found 18 TikToks taking off in study apps right now. The winners open on the problem, not the app. Here's your first script:</div>
+            <div class="script"><small>Script 1 · 30 s · 5 scenes</small>"I failed this exam because of my notes."</div>
+            <div class="b me">Ok that's good. Make it</div>
+            <div class="vid" role="img" aria-label="Finished video"><strong>I failed this exam because of my notes.</strong><i></i><em>0:30</em></div>
+          </div>
+        </div>
+      </div>
+      <p class="note">Example conversation</p>
+    </div>
+  </div>
+  <div class="forest">
+    <svg height="190" aria-hidden="true"><rect width="100%" height="190" fill="url(#far)" transform="translate(0,-22)"/><rect width="100%" height="190" fill="url(#near)"/></svg>
+    <svg viewBox="0 0 1200 60" preserveAspectRatio="none" height="56" aria-hidden="true"><path d="M0 34 Q100 6 220 26 T460 22 T720 28 T980 18 T1200 26 V60 H0Z" fill="#eef5f0"/></svg>
+  </div>
+</section>
+</div>
+
+<main>
+<section class="band pains">
+  <div class="in">
+    <h2>Sound familiar?</h2>
+    <div class="row">
+      <div class="pain"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="17" fill="#e8352a"/><path d="M11 11l12 12M23 11L11 23" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>You know you should post every day. You posted twice this month.</div>
+      <div class="pain"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="17" fill="#e8352a"/><path d="M11 11l12 12M23 11L11 23" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>You spent a whole evening on one video. It got 214 views.</div>
+      <div class="pain"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="17" fill="#e8352a"/><path d="M11 11l12 12M23 11L11 23" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>A competitor with a worse product keeps going viral. You don't know why.</div>
+    </div>
+    <p class="verdict">You don't have a product problem. <span>You have a distribution problem.</span></p>
+  </div>
+</section>
+
+<section class="band steps">
+  <div class="lights" id="lights" aria-hidden="true"></div>
+  <div class="in">
+    <h2>Shipmas does the part you keep putting off.</h2>
+    <div class="row">
+      <div class="step">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+        <h3>Tell it what you're building</h3>
+        <p>One sentence or your landing page link. It reads it and tells you what it learned.</p>
+      </div>
+      <div class="step">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></div>
+        <h3>It finds what's winning</h3>
+        <p>The top TikToks in your niche, and the hooks and formats that beat their usual views. Patterns, never copies.</p>
+      </div>
+      <div class="step">
+        <div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg></div>
+        <h3>You get the video</h3>
+        <p>Change the script by text and say "make it". You see the price first, then the finished video lands in your chat.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band sky end">
+  <div class="snow" data-snow="70"></div>
+  <div class="in">
+    <h2>Your competitors posted today. Did you?</h2>
+    <p class="sub">Your next video is one text away.</p>
+    <a class="cta" href="sms:+19496597780?&amp;body=START">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.8 2 11.5c0 2.6 1.4 4.9 3.6 6.5-.2 1.3-.8 2.6-1.8 3.5 2 0 3.8-.7 5.1-1.7 1 .3 2 .4 3.1.4 5.5 0 10-3.8 10-8.5S17.5 3 12 3z"/></svg>
+      Text START
+    </a>
+    <p class="under">or text START to <b>+1 (949) 659-7780</b> <button class="copy" type="button" data-copy>Copy number</button></p>
+  </div>
+  <div class="forest">
+    <svg height="190" aria-hidden="true"><rect x="-60" y="-22" width="200%" height="190" fill="url(#far)"/><rect x="-120" width="200%" height="190" fill="url(#near)"/></svg>
+    <svg viewBox="0 0 1200 60" preserveAspectRatio="none" height="56" aria-hidden="true"><path d="M0 26 Q130 4 260 24 T520 20 T780 30 T1040 16 T1200 24 V60 H0Z" fill="#eef5f0"/></svg>
+  </div>
+</section>
+</main>
+
+<footer class="band" style="padding-block:20px 28px">
+  <div class="in">
+    <span>Shipmas · works best on iPhone and Mac</span>
+    <span>We never store your phone number. Text STOP anytime.</span>
+  </div>
+</footer>
+
+<script>
+{
+  const NS = "http://www.w3.org/2000/svg";
+  const r = (a, b) => a + Math.random() * (b - a);
+
+  // falling snow
+  const snows = [...document.querySelectorAll("[data-snow]")];
+  for (const el of snows) {
+    el.innerHTML = Array.from({length: +el.dataset.snow}, () =>
+      `<i style="left:${r(0, 100).toFixed(1)}%;--t:${r(0, 95).toFixed(1)}%;--s:${r(2, 5).toFixed(1)}px;--d:${r(8, 18).toFixed(1)}s;--dl:-${r(0, 18).toFixed(1)}s;--x:${r(-40, 40).toFixed(0)}px"></i>`).join("");
+  }
+  const sizeSnow = () => { for (const el of snows) el.style.setProperty("--h", el.offsetHeight + 20 + "px"); };
+  const snowObs = new ResizeObserver(sizeSnow);
+  for (const el of snows) snowObs.observe(el);
+
+  // tree garlands, lights and ornaments
+  const garlands = [[150,140,205,165,252,136],[118,238,205,275,288,238],[86,340,205,385,318,338],[52,440,205,492,352,440]];
+  const glow = ["#fff3b0","#ff6b5e","#7cc4ff","#ffd23f"];
+  const g = document.getElementById("garland");
+  const orn = document.getElementById("orn");
+  g.innerHTML = garlands.map(([a,b,c,d,e,f]) => `<path d="M${a} ${b} Q${c} ${d} ${e} ${f}"/>`).join("");
+  let lights = "";
+  garlands.forEach(([a,b,c,d,e,f], gi) => {
+    for (let k = 0; k <= 8; k++) {
+      const t = k / 8, u = 1 - t;
+      const x = u*u*a + 2*u*t*c + t*t*e, y = u*u*b + 2*u*t*d + t*t*f;
+      lights += `<circle class="tw" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="${glow[(k + gi) % 4]}" style="animation-delay:${((k * 0.45 + gi * 0.3) % 2.2).toFixed(2)}s"/>`;
+    }
+  });
+  const balls = ["#e8352a","#ffd23f","#4aa3ff","#ffffff"];
+  const ornaments = [[165,150,8,0],[232,147,7,1],[122,250,9,2],[178,262,9,0],[248,258,9,1],[282,247,8,3],[72,366,8,2],[96,352,10,1],[152,368,10,0],[214,376,10,2],[272,366,10,0],[328,366,8,1],[40,462,9,1],[62,448,11,0],[122,468,11,2],[192,478,11,1],[262,474,11,0],[330,456,10,3],[360,464,9,2]];
+  orn.innerHTML = ornaments.map(([x,y,s,c]) =>
+    `<line x1="${x}" y1="${y - s - 5}" x2="${x}" y2="${y - s}" stroke="#d9c37a" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="${s}" fill="${balls[c]}"/><circle cx="${(x - s * .35).toFixed(1)}" cy="${(y - s * .35).toFixed(1)}" r="${(s * .3).toFixed(1)}" fill="#fff" opacity=".6"/>`).join("") + lights;
+
+  // string lights across the steps band
+  document.getElementById("lights").innerHTML = Array.from({length: 44}, (_, i) =>
+    `<span style="--c:${["#ff4d3d","#ffd23f","#4aa3ff","#3ddc84"][i % 4]};--dl:${((i * 0.37) % 2.4).toFixed(2)}s"></span>`).join("");
+
+  // copy number
+  for (const b of document.querySelectorAll("[data-copy]")) {
+    b.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText("+19496597780"); b.textContent = "Copied"; }
+      catch (e) { b.textContent = "+19496597780"; }
+      setTimeout(() => { b.textContent = "Copy number"; }, 2000);
+    });
+  }
+}
+</script>
+</body>
+</html>

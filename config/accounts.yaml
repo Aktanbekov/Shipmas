@@ -1,0 +1,6 @@
+# Competitor accounts to learn from. Seeded into the database on startup;
+# you can also manage them from Telegram with /accounts add|remove|list.
+# platform: tiktok | instagram
+accounts: []
+#  - {platform: tiktok, handle: example_handle}
+#  - {platform: instagram, handle: example_handle}

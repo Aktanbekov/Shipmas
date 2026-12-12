@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shipmas: your content ideas, one text away</title>
+<meta name="description" content="Text your content ideas to Shipmas in iMessage. Cross them off when you post. Ask what's left.">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/">Shipmas</a>
+    <nav><a class="on" href="/">iMessage</a><a href="/luxor">Script checks</a><a href="/plan">Weekly plan</a></nav>
+  </header>
+
+  <div class="grid two">
+    <div>
+      <h1>Your content ideas,<br>one text away.</h1>
+      <p class="lede">Text ideas to Shipmas the moment they hit. Cross them off when you post. Ask what's left.
+        Every week the best ones become Reels, ready for your approval.</p>
+      <div class="row" style="flex:0">
+        <a id="start" class="btn blue big" href="{{sms_href}}" style="flex:0 0 auto">Text START</a>
+      </div>
+      <p class="small muted" id="line-note">Opens iMessage to {{line_number}}. Text STOP anytime. Works best on iPhone and Mac.</p>
+    </div>
+    <div class="phone" aria-label="Example conversation">
+      <div class="bar">Example · iMessage</div>
+      <div class="bubbles">
+        <div class="b me">Add idea: Korea without Korean, and dorm costs in Turkey</div>
+        <div class="b them">Added Korea without Korean and dorm costs in Turkey. 2 on your list.</div>
+        <div class="b me">Posted the Korea one. What's left?</div>
+        <div class="b them">Just dorm costs in Turkey.</div>
+      </div>
+    </div>
+  </div>
+
+  <section class="grid half">
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h2 style="flex:0 0 auto">Try the brain on the web</h2>
+        <span class="badge sim" style="flex:0 0 auto">Web simulation</span></div>
+      <p class="small muted">This is the same list brain, run from a browser. It is a simulation, not iMessage: the real
+        product runs in iMessage through Linq. Web lists are deleted after a day.</p>
+      <div class="bubbles" id="web-bubbles"></div>
+      <form id="web-form" class="row" style="margin-top:12px">
+        <input id="web-text" maxlength="500" placeholder="Add milk and eggs" autocomplete="off" style="flex:3">
+        <button class="btn" style="flex:0 0 auto">Send</button>
+      </form>
+      <p class="small muted">Try: <a href="#" data-try>Add milk and eggs</a> · <a href="#" data-try>Got milk. What's left?</a> ·
+        <a href="/api/brain">one-click test</a></p>
+    </div>
+    <div class="card">
+      <h2>Last five turns</h2>
+      <p class="small muted">Redacted: items show as ‹item›, chats are hashed, phone numbers are never stored.
+        <a href="/api/turns">JSON</a></p>
+      <table><thead><tr><th>When</th><th>Channel</th><th>Text did</th><th>Reply</th></tr></thead>
+        <tbody id="turns"><tr><td colspan="4" class="muted">Loading…</td></tr></tbody></table>
+      <p class="small muted" id="health"></p>
+    </div>
+  </section>
+
+  <section class="grid half">
+    <a class="card" href="/luxor" style="text-decoration:none;color:inherit">
+      <span class="badge">Luxor Agent Cloud</span>
+      <h3 style="margin-top:10px">Script checks on the agent's own computer</h3>
+      <p class="small muted">Before Shipmas pays for voice and video, an agent runs the script checks in a Luxor
+        Sandbox and explains the first failing test.</p>
+    </a>
+    <a class="card" href="/plan" style="text-decoration:none;color:inherit">
+      <span class="badge">Shelled AI · prototype</span>
+      <h3 style="margin-top:10px">Plan the week together</h3>
+      <p class="small muted">Pick ideas for posting slots with your team. If someone takes your slot before you
+        confirm, nothing is lost.</p>
+    </a>
+  </section>
+
+  <footer>Shipmas never stores phone numbers and never sends message text anywhere but your own list.
+    Text STOP to stop, START to come back. <a href="/api/health">Status</a></footer>
+</div>
+<script>
+const lineReady = {{line_ready}};
+if (!lineReady) {
+  const b = document.getElementById("start");
+  b.classList.add("disabled"); b.removeAttribute("href");
+  document.getElementById("line-note").textContent = "The iMessage line isn't connected yet. Try the web simulation below.";
+}
+const sessionId = localStorage.getItem("mm-web") || (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, "") : String(Date.now()) + Math.random().toString(16).slice(2));
+localStorage.setItem("mm-web", sessionId);
+const bubbles = document.getElementById("web-bubbles");
+function bubble(text, who) {
+  const d = document.createElement("div"); d.className = "b " + who; d.textContent = text; bubbles.appendChild(d);
+}
+async function send(text) {
+  if (!text.trim()) return;
+  bubble(text, "me");
+  try {
+    const r = await fetch("/api/brain", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({text, session: sessionId})});
+    const j = await r.json();
+    bubble(j.reply || j.error || "(no reply)", "them");
+  } catch (e) { bubble("Couldn't reach the server.", "them"); }
+  loadTurns();
+}
+document.getElementById("web-form").addEventListener("submit", e => {
+  e.preventDefault(); const i = document.getElementById("web-text"); send(i.value); i.value = "";
+});
+document.querySelectorAll("[data-try]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); send(a.textContent); }));
+async function loadTurns() {
+  const r = await fetch("/api/turns"); const j = await r.json(); const tb = document.getElementById("turns");
+  tb.innerHTML = "";
+  if (!j.turns.length) { tb.innerHTML = '<tr><td colspan="4" class="muted">No turns yet.</td></tr>'; return; }
+  for (const t of j.turns) {
+    const tr = document.createElement("tr");
+    for (const v of [t.at.replace("T", " ").slice(5, 16), t.channel === "linq" ? "iMessage" : "web test", t.inbound, t.reply]) {
+      const td = document.createElement("td"); td.textContent = v; tr.appendChild(td);
+    }
+    tb.appendChild(tr);
+  }
+}
+async function loadHealth() {
+  const j = await (await fetch("/api/health")).json();
+  const on = (b, label) => `<span class="dot ${b ? "on" : ""}"></span>${label}`;
+  document.getElementById("health").innerHTML = [on(j.linq.webhook_secret, "Linq webhook"), on(j.linq.replies_enabled, "real replies"),
+    on(j.merry_shipmas_tracking.configured, "tracking")].join(" &nbsp; ");
+}
+loadTurns(); loadHealth();
+</script>
+</body>
+</html>

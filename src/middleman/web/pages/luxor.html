@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shipmas · Script checks in a Luxor Sandbox</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/">Shipmas</a>
+    <nav><a href="/">iMessage</a><a class="on" href="/luxor">Script checks</a><a href="/plan">Weekly plan</a></nav>
+  </header>
+  <span class="badge">Luxor Agent Cloud Power-Up</span>
+  <h1 style="font-size:40px">Script checks on the agent's own computer</h1>
+  <p class="lede">Before Shipmas pays for a voice and AI video clips, an agent runs the script checks as tests in a fresh
+    Luxor Sandbox, reads the output and explains the first failing test. Your script is sent as data; only fixed code
+    from this repo runs, with a 60-second timeout, and the sandbox is deleted afterwards.</p>
+  <div id="sample" data-json="{{sample}}" hidden></div>
+
+  <div class="grid two">
+    <form class="card" id="form">
+      <h2>The script</h2>
+      <label for="hook">Hook line (the first sentence)</label>
+      <input id="hook" maxlength="400">
+      <label for="question">The question the hook plants</label>
+      <input id="question" maxlength="400">
+      <label for="scenes">Scenes: one voiceover per line</label>
+      <textarea id="scenes" rows="8"></textarea>
+      <div class="row">
+        <div><label for="target">Target seconds</label><input id="target" type="number" min="5" max="180"></div>
+        <div><label for="wpm">Voice pace (words a minute)</label><input id="wpm" type="number" min="60" max="260"></div>
+        <div><label for="clip">Max clip seconds</label><input id="clip" type="number" min="2" max="20"></div>
+      </div>
+      <div class="row" style="margin-top:18px">
+        <button type="button" class="btn blue" id="run-live" style="flex:0 0 auto">Run in Luxor Sandbox</button>
+        <button type="button" class="btn" id="run-mock" style="flex:0 0 auto">Run offline (simulated)</button>
+        <button type="button" class="btn ghost" id="reset" style="flex:0 0 auto">Reset example</button>
+      </div>
+      <p class="small muted" id="live-note"></p>
+    </form>
+
+    <div class="card" id="result">
+      <h2>Result</h2>
+      <p class="muted">Run the checks to see which test fails first, and why.</p>
+    </div>
+  </div>
+  <footer>Commands run: <code>python3 -m unittest -v test_script</code> in <code>~/check</code>. The sandbox has no outbound
+    network, 1 vCPU and a 5-minute lifetime cap, and is terminated after every run.</footer>
+</div>
+<script>
+const liveReady = {{live_ready}};
+const sample = JSON.parse(document.getElementById("sample").dataset.json);
+const $ = id => document.getElementById(id);
+function fill(s) {
+  $("hook").value = s.hook_line; $("question").value = s.question; $("scenes").value = s.scenes.join("\n");
+  $("target").value = s.target_s; $("wpm").value = s.wpm; $("clip").value = s.max_clip_s;
+}
+const saved = JSON.parse(localStorage.getItem("mm-luxor-draft") || "null");
+fill(saved || sample);
+function current() {
+  return {hook_line: $("hook").value, question: $("question").value,
+          scenes: $("scenes").value.split("\n").filter(l => l.trim()),
+          target_s: Number($("target").value), wpm: Number($("wpm").value), max_clip_s: Number($("clip").value)};
+}
+$("form").addEventListener("input", () => localStorage.setItem("mm-luxor-draft", JSON.stringify(current())));
+$("reset").onclick = () => { localStorage.removeItem("mm-luxor-draft"); fill(sample); };
+if (!liveReady) {
+  $("run-live").disabled = true;
+  $("live-note").textContent = "Live runs need LUXOR_API_KEY on the server (and `uv sync --extra luxor`). The offline mock runs the same checks and is labeled simulated.";
+}
+function el(tag, attrs = {}, text) { const e = document.createElement(tag); Object.assign(e, attrs); if (text !== undefined) e.textContent = text; return e; }
+async function run(mode) {
+  const box = $("result"); box.innerHTML = ""; box.appendChild(el("h2", {}, "Result"));
+  box.appendChild(el("p", {className: "muted"}, mode === "luxor" ? "Creating a sandbox and running the tests… (up to a minute)" : "Running the offline mock…"));
+  let j;
+  try {
+    const r = await fetch("/api/luxor/run", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({...current(), mode})});
+    j = await r.json();
+    if (!r.ok) throw new Error(j.error || r.statusText);
+  } catch (e) {
+    box.lastChild.textContent = "Couldn't run: " + e.message + " Your script is still in the form.";
+    box.lastChild.className = "callout bad"; return;
+  }
+  box.innerHTML = "";
+  const head = el("div", {className: "row", style: "justify-content:space-between"});
+  head.appendChild(el("h2", {style: "flex:0 0 auto"}, "Result"));
+  head.appendChild(el("span", {className: "badge " + (j.simulated ? "sim" : "live"), style: "flex:0 0 auto"}, j.label));
+  box.appendChild(head);
+  const failed = j.first_failure || j.run.error;
+  box.appendChild(el("p", {className: "callout " + (failed ? "bad" : "ok")}, j.explanation));
+  const ul = el("ul", {className: "tests"});
+  for (const t of j.tests) {
+    const li = el("li");
+    li.appendChild(el("span", {className: "mark " + (t.ok ? "ok" : "bad")}, t.ok ? "✓" : "✗"));
+    const body = el("div"); body.appendChild(el("div", {}, t.title));
+    if (!t.ok) body.appendChild(el("div", {className: "small muted"}, t.message));
+    li.appendChild(body); ul.appendChild(li);
+  }
+  box.appendChild(ul);
+  const meta = el("p", {className: "small muted"});
+  meta.textContent = [j.run.sandbox_id ? "sandbox " + j.run.sandbox_id : "no sandbox (simulated)",
+    "exit code " + j.run.exit_code, j.run.duration_ms + " ms",
+    j.run.cleaned_up === true ? "sandbox terminated" : j.run.cleaned_up === false ? "cleanup FAILED (ends itself in 5 min)" : ""].filter(Boolean).join(" · ");
+  box.appendChild(meta);
+  const steps = el("ol", {className: "small"});
+  for (const s of j.run.steps) steps.appendChild(el("li", {}, s));
+  box.appendChild(steps);
+  const d = el("details"); d.appendChild(el("summary", {className: "small"}, "Raw output of " + j.command));
+  d.appendChild(el("pre", {}, j.output)); box.appendChild(d);
+}
+$("run-live").onclick = () => run("luxor");
+$("run-mock").onclick = () => run("mock");
+</script>
+</body>
+</html>

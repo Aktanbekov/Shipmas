@@ -1,0 +1,22 @@
+# Seed for the FIRST project only. Projects and their brand profiles are now managed in Telegram
+# (🗂 Projects → 📝 Brand profile); this file is read once, when the database has no project yet.
+name: "Your Startup"
+product: "One or two sentences on what the product does and for whom."
+audience: "Who should watch these videos (role, age range, pains)."
+value_props:
+  - "Main benefit #1"
+  - "Main benefit #2"
+tone: "confident, friendly, no corporate jargon"
+language: en
+cta: "Follow for more"
+do:
+  - "Lead with a specific, concrete hook in the first sentence"
+  - "Keep sentences short and spoken-sounding"
+dont:
+  - "Make claims we cannot back up"
+  - "Mention competitors by name"
+visual_style: "clean modern look, natural light, vertical 9:16 framing, cinematic but realistic"
+# Optional: describe a recurring presenter/mascot so every scene looks consistent.
+recurring_character: null
+# ElevenLabs voice id (default is a stock voice; replace with your own)
+voice_id: JBFqnCBsd6RMkjVDRZzb
